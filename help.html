@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>自动隐藏图片视频 - 使用说明</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; font-size: 15px; color: #333; max-width: 600px; margin: 0 auto; padding: 32px 20px; line-height: 1.7; }
+    h1 { font-size: 22px; margin-bottom: 8px; }
+    .subtitle { color: #888; font-size: 13px; margin-bottom: 28px; }
+    h2 { font-size: 16px; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #eee; }
+    p { margin: 8px 0; }
+    ul { margin: 8px 0 8px 20px; }
+    li { margin: 4px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: center; }
+    th { background: #f5f5f5; font-weight: 500; color: #666; }
+    .on { color: #2a9d2a; font-weight: 600; }
+    .off { color: #999; }
+    .note { background: #f0f7ff; border-left: 3px solid #4a90d9; padding: 10px 14px; margin: 16px 0; font-size: 13px; border-radius: 0 4px 4px 0; }
+    .warning { background: #fff8e6; border-left: 3px solid #e6a817; padding: 10px 14px; margin: 16px 0; font-size: 13px; border-radius: 0 4px 4px 0; }
+  </style>
+</head>
+<body>
+
+<h1>自动隐藏图片视频</h1>
+<p class="subtitle">版本 1.0.0 — 一键隐藏网页中所有图片、视频及背景图</p>
+
+<h2>功能概述</h2>
+<p>本扩展可以一键隐藏网页内的<strong>所有视觉媒体内容</strong>，包括：</p>
+<ul>
+  <li>&lt;img&gt; 图片</li>
+  <li>&lt;video&gt; 视频</li>
+  <li>&lt;picture&gt; 响应式图片</li>
+  <li>SVG 矢量图、Canvas 画布</li>
+  <li>CSS 背景图片（包括伪元素 ::before / ::after）</li>
+  <li>嵌套 iframe 内的图片和视频（包括跨域 iframe）</li>
+  <li>动态加载的内容（懒加载、无限滚动等）</li>
+</ul>
+
+<h2>两个开关说明</h2>
+
+<h3>1. 隐藏当前页面</h3>
+<p>控制<strong>当前标签页</strong>是否隐藏图片视频。每个标签页独立控制，互不影响。</p>
+
+<h3>2. 全局隐藏（总开关）</h3>
+<p>开启后：</p>
+<ul>
+  <li><strong>所有已打开的标签页</strong>立即隐藏图片视频</li>
+  <li><strong>新打开的标签页</strong>自动隐藏图片视频</li>
+  <li>状态会<strong>持久保存</strong>：关闭 Chrome 浏览器后重新打开仍然生效</li>
+</ul>
+<p>关闭后：</p>
+<ul>
+  <li>不再强制隐藏，每个标签页恢复到各自的"隐藏当前页面"设置</li>
+  <li>新打开的标签页默认正常显示图片视频</li>
+</ul>
+
+<h2>开关组合效果</h2>
+<table>
+  <thead>
+    <tr><th>全局隐藏</th><th>隐藏当前页面</th><th>实际效果</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="off">关</td><td class="off">关</td>
+      <td>正常显示所有图片视频</td>
+    </tr>
+    <tr>
+      <td class="off">关</td><td class="on">开</td>
+      <td><strong>仅当前标签页</strong>隐藏图片视频</td>
+    </tr>
+    <tr>
+      <td class="on">开</td><td class="off">关</td>
+      <td><strong>所有标签页</strong>隐藏图片视频</td>
+    </tr>
+    <tr>
+      <td class="on">开</td><td class="on">开</td>
+      <td><strong>所有标签页</strong>隐藏图片视频</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>关键规则：</strong>全局隐藏是总开关。全局开启时所有页面强制隐藏，无论"隐藏当前页面"是什么状态。全局关闭后，每个页面按自己的开关决定。
+</div>
+
+<h2>使用场景举例</h2>
+<ul>
+  <li><strong>专注阅读</strong>：开启全局隐藏浏览文字内容，不受图片干扰</li>
+  <li><strong>节省流量</strong>：隐藏图片视频后页面加载更快</li>
+  <li><strong>临时查看</strong>：对某个特定页面关闭隐藏，其他页面保持隐藏</li>
+  <li><strong>工作模式</strong>：上班时全局隐藏，下班后关闭全局恢复</li>
+</ul>
+
+<div class="warning">
+  <strong>注意：</strong>本扩展使用 CSS visibility 方式隐藏，元素仍占据页面布局空间（不会导致排版错乱）。隐藏的是视觉呈现，图片视频仍会被浏览器加载。
+</div>
+
+</body>
+</html>

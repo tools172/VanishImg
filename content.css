@@ -1,0 +1,18 @@
+.__ext_auto_hide_media__ img,
+.__ext_auto_hide_media__ video,
+.__ext_auto_hide_media__ picture,
+.__ext_auto_hide_media__ svg,
+.__ext_auto_hide_media__ canvas,
+.__ext_auto_hide_media__ [poster],
+.__ext_auto_hide_media__ input[type="image"],
+.__ext_auto_hide_media__ embed,
+.__ext_auto_hide_media__ object {
+  visibility: hidden !important;
+}
+
+.__ext_auto_hide_media__,
+.__ext_auto_hide_media__ *,
+.__ext_auto_hide_media__ *::before,
+.__ext_auto_hide_media__ *::after {
+  background-image: none !important;
+}
