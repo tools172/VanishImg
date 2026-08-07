@@ -1,18 +1,21 @@
-.__ext_auto_hide_media__ img,
-.__ext_auto_hide_media__ video,
-.__ext_auto_hide_media__ picture,
-.__ext_auto_hide_media__ svg,
-.__ext_auto_hide_media__ canvas,
-.__ext_auto_hide_media__ [poster],
-.__ext_auto_hide_media__ input[type="image"],
-.__ext_auto_hide_media__ embed,
-.__ext_auto_hide_media__ object {
+.__ext_auto_hide_img__ img,
+.__ext_auto_hide_img__ picture,
+.__ext_auto_hide_img__ svg,
+.__ext_auto_hide_img__ canvas,
+.__ext_auto_hide_img__ input[type="image"],
+.__ext_auto_hide_img__ embed,
+.__ext_auto_hide_img__ object {
   visibility: hidden !important;
 }
 
-.__ext_auto_hide_media__,
-.__ext_auto_hide_media__ *,
-.__ext_auto_hide_media__ *::before,
-.__ext_auto_hide_media__ *::after {
+.__ext_auto_hide_img__,
+.__ext_auto_hide_img__ *,
+.__ext_auto_hide_img__ *::before,
+.__ext_auto_hide_img__ *::after {
   background-image: none !important;
+}
+
+.__ext_auto_hide_video__ video,
+.__ext_auto_hide_video__ [poster] {
+  visibility: hidden !important;
 }

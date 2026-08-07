@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>自动隐藏图片视频 - 使用说明</title>
+  <title>一键藏图 - 使用说明</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: system-ui, sans-serif; font-size: 15px; color: #333; max-width: 600px; margin: 0 auto; padding: 32px 20px; line-height: 1.7; }
@@ -23,8 +23,8 @@
 </head>
 <body>
 
-<h1>自动隐藏图片视频</h1>
-<p class="subtitle">版本 1.0.0 — 一键隐藏网页中所有图片、视频及背景图</p>
+<h1>一键藏图</h1>
+<p class="subtitle">版本 1.1.0 — 一键隐藏网页中所有图片、视频及背景图</p>
 
 <h2>功能概述</h2>
 <p>本扩展可以一键隐藏网页内的<strong>所有视觉媒体内容</strong>，包括：</p>
@@ -38,10 +38,10 @@
   <li>动态加载的内容（懒加载、无限滚动等）</li>
 </ul>
 
-<h2>两个开关说明</h2>
+<h2>三个开关说明</h2>
 
 <h3>1. 隐藏当前页面</h3>
-<p>控制<strong>当前标签页</strong>是否隐藏图片视频。每个标签页独立控制，互不影响。</p>
+<p>控制<strong>当前标签页</strong>是否隐藏媒体。每个标签页独立控制，互不影响。隐藏时图片必定隐藏；视频是否隐藏取决于第 3 个开关「显示视频」。</p>
 
 <h3>2. 全局隐藏（总开关）</h3>
 <p>开启后：</p>
@@ -56,33 +56,98 @@
   <li>新打开的标签页默认正常显示图片视频</li>
 </ul>
 
+<h3>3. 显示视频</h3>
+<p>控制<strong>当前标签页</strong>在隐藏时是否<strong>保留视频</strong>。开启后，即使隐藏，该标签页的视频仍然可见——即"仅隐藏图片、不隐藏视频"。该设置为每个标签页独立保存，浏览器重启后重置为关。</p>
+
+<h2>键盘快捷键</h2>
+<p><strong>Alt+I</strong>（macOS：<strong>Command+I</strong>）：一键切换<strong>当前标签页</strong>的隐藏 / 正常显示。</p>
+<ul>
+  <li>快捷键只作用于活动标签页，不影响其他标签页</li>
+  <li>快捷键的隐藏行为同样遵循「显示视频」设置：勾选后按快捷键只隐藏图片</li>
+</ul>
+
+<h3>设置 / 修改快捷键</h3>
+<ol>
+  <li>在地址栏输入 <code>chrome://extensions/shortcuts</code> 并回车</li>
+  <li>找到「一键藏图」下的「切换当前标签页的隐藏/还原」这一项</li>
+  <li>点击该项右侧的输入框，直接按下想要的组合键（如 <strong>Alt+I</strong>）</li>
+  <li>若按下的组合与浏览器或系统功能冲突，输入框会保持为空，请换一个组合再试</li>
+</ol>
+<div class="warning">
+  <strong>提示：</strong>扩展内置的默认键位有时会因与浏览器/输入法快捷键冲突而未被自动绑定（在 shortcuts 页面显示为空），此时按上面步骤手动设置一次即可。建议使用 Alt+Shift 或 Ctrl+Shift 组合，绑定更可靠。
+</div>
+
 <h2>开关组合效果</h2>
+
+<h3>图片隐藏效果</h3>
 <table>
   <thead>
-    <tr><th>全局隐藏</th><th>隐藏当前页面</th><th>实际效果</th></tr>
+    <tr><th>全局隐藏</th><th>隐藏当前页面</th><th>图片效果</th></tr>
   </thead>
   <tbody>
     <tr>
       <td class="off">关</td><td class="off">关</td>
-      <td>正常显示所有图片视频</td>
+      <td>正常显示图片</td>
     </tr>
     <tr>
       <td class="off">关</td><td class="on">开</td>
-      <td><strong>仅当前标签页</strong>隐藏图片视频</td>
+      <td><strong>仅当前标签页</strong>隐藏图片</td>
     </tr>
     <tr>
       <td class="on">开</td><td class="off">关</td>
-      <td><strong>所有标签页</strong>隐藏图片视频</td>
+      <td><strong>所有标签页</strong>隐藏图片</td>
     </tr>
     <tr>
       <td class="on">开</td><td class="on">开</td>
-      <td><strong>所有标签页</strong>隐藏图片视频</td>
+      <td><strong>所有标签页</strong>隐藏图片</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>视频隐藏效果</h3>
+<p>视频是否隐藏 = （全局隐藏 或 隐藏当前页面）且 <strong>未勾选「显示视频」</strong>。</p>
+<table>
+  <thead>
+    <tr><th>全局隐藏</th><th>隐藏当前页面</th><th>显示视频</th><th>视频效果</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="off">关</td><td class="off">关</td><td class="off">关</td>
+      <td>正常显示视频</td>
+    </tr>
+    <tr>
+      <td class="off">关</td><td class="off">关</td><td class="on">开</td>
+      <td>正常显示视频</td>
+    </tr>
+    <tr>
+      <td class="off">关</td><td class="on">开</td><td class="off">关</td>
+      <td>隐藏视频</td>
+    </tr>
+    <tr>
+      <td class="off">关</td><td class="on">开</td><td class="on">开</td>
+      <td><strong>保留视频</strong></td>
+    </tr>
+    <tr>
+      <td class="on">开</td><td class="off">关</td><td class="off">关</td>
+      <td>隐藏视频</td>
+    </tr>
+    <tr>
+      <td class="on">开</td><td class="off">关</td><td class="on">开</td>
+      <td><strong>保留视频</strong></td>
+    </tr>
+    <tr>
+      <td class="on">开</td><td class="on">开</td><td class="off">关</td>
+      <td>隐藏视频</td>
+    </tr>
+    <tr>
+      <td class="on">开</td><td class="on">开</td><td class="on">开</td>
+      <td><strong>保留视频</strong></td>
     </tr>
   </tbody>
 </table>
 
 <div class="note">
-  <strong>关键规则：</strong>全局隐藏是总开关。全局开启时所有页面强制隐藏，无论"隐藏当前页面"是什么状态。全局关闭后，每个页面按自己的开关决定。
+  <strong>关键规则：</strong>全局隐藏是总开关。全局开启时所有页面强制隐藏，无论"隐藏当前页面"是什么状态。全局关闭后，每个页面按自己的开关决定。「显示视频」是该标签页的硬性豁免：只要勾选，该页视频在任何隐藏状态下都保持可见。
 </div>
 
 <h2>使用场景举例</h2>
@@ -90,6 +155,7 @@
   <li><strong>专注阅读</strong>：开启全局隐藏浏览文字内容，不受图片干扰</li>
   <li><strong>节省流量</strong>：隐藏图片视频后页面加载更快</li>
   <li><strong>临时查看</strong>：对某个特定页面关闭隐藏，其他页面保持隐藏</li>
+  <li><strong>只看视频</strong>：勾选「显示视频」再隐藏，页面只保留视频，去除图片干扰</li>
   <li><strong>工作模式</strong>：上班时全局隐藏，下班后关闭全局恢复</li>
 </ul>
 

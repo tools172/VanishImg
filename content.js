@@ -1,26 +1,30 @@
-const HIDE_CLASS = '__ext_auto_hide_media__';
+const IMG_HIDE_CLASS = '__ext_auto_hide_img__';
+const VID_HIDE_CLASS = '__ext_auto_hide_video__';
 const CSS = `
-.${HIDE_CLASS} img,
-.${HIDE_CLASS} video,
-.${HIDE_CLASS} picture,
-.${HIDE_CLASS} svg,
-.${HIDE_CLASS} canvas,
-.${HIDE_CLASS} [poster],
-.${HIDE_CLASS} input[type="image"],
-.${HIDE_CLASS} embed,
-.${HIDE_CLASS} object {
+.${IMG_HIDE_CLASS} img,
+.${IMG_HIDE_CLASS} picture,
+.${IMG_HIDE_CLASS} svg,
+.${IMG_HIDE_CLASS} canvas,
+.${IMG_HIDE_CLASS} input[type="image"],
+.${IMG_HIDE_CLASS} embed,
+.${IMG_HIDE_CLASS} object {
   visibility: hidden !important;
 }
-.${HIDE_CLASS},
-.${HIDE_CLASS} *,
-.${HIDE_CLASS} *::before,
-.${HIDE_CLASS} *::after {
+.${IMG_HIDE_CLASS},
+.${IMG_HIDE_CLASS} *,
+.${IMG_HIDE_CLASS} *::before,
+.${IMG_HIDE_CLASS} *::after {
   background-image: none !important;
+}
+.${VID_HIDE_CLASS} video,
+.${VID_HIDE_CLASS} [poster] {
+  visibility: hidden !important;
 }`;
 
 let myTabId = null;
 let globalHide = false;
 let tabHide = false;
+let tabShowVideo = false;
 let cssInjected = false;
 
 function injectCSS() {
@@ -31,13 +35,18 @@ function injectCSS() {
   cssInjected = true;
 }
 
-function effectiveHide() {
+function effectiveHideImg() {
   return globalHide || tabHide;
+}
+
+function effectiveHideVid() {
+  return (globalHide || tabHide) && !tabShowVideo;
 }
 
 function applyHide() {
   injectCSS();
-  document.documentElement.classList.toggle(HIDE_CLASS, effectiveHide());
+  document.documentElement.classList.toggle(IMG_HIDE_CLASS, effectiveHideImg());
+  document.documentElement.classList.toggle(VID_HIDE_CLASS, effectiveHideVid());
 }
 
 function waitForDocumentElement() {
@@ -66,11 +75,16 @@ function setupStorageListener() {
       changed = true;
     }
 
-    // Per-tab toggle: session storage
+    // Per-tab toggles: session storage
     if (namespace === 'session' && myTabId != null) {
-      const key = `tab_${myTabId}_hide`;
-      if (changes[key]) {
-        tabHide = changes[key].newValue;
+      const hideKey = `tab_${myTabId}_hide`;
+      const showVideoKey = `tab_${myTabId}_show_video`;
+      if (changes[hideKey]) {
+        tabHide = changes[hideKey].newValue;
+        changed = true;
+      }
+      if (changes[showVideoKey]) {
+        tabShowVideo = changes[showVideoKey].newValue;
         changed = true;
       }
     }
@@ -84,6 +98,7 @@ function setupMessageListener() {
     if (message.action === 'toggle') {
       globalHide = message.globalHide;
       tabHide = message.tabHide;
+      tabShowVideo = !!message.tabShowVideo;
       applyHide();
     }
   });
@@ -113,6 +128,7 @@ async function init() {
     myTabId = response.tabId;
     globalHide = response.globalHide;
     tabHide = response.tabHide;
+    tabShowVideo = response.tabShowVideo;
     applyHide();
   } catch (e) {
     // Direct messages from background will still work via setupMessageListener

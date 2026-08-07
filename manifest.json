@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "自动隐藏图片视频",
-  "version": "1.0.0",
-  "description": "一键隐藏或还原网页内的所有图片、视频及背景图片，支持嵌套 iframe",
+  "name": "一键藏图",
+  "version": "1.1.0",
+  "description": "一键隐藏或还原网页内的所有图片、视频及背景图片，支持嵌套 iframe，可全局隐藏、设置自动隐藏",
   "permissions": ["storage", "tabs", "webNavigation"],
   "host_permissions": ["<all_urls>"],
   "background": {
@@ -20,6 +20,15 @@
   "action": {
     "default_popup": "popup.html",
     "default_title": "隐藏/显示图片视频"
+  },
+  "commands": {
+    "toggle-hide": {
+      "suggested_key": {
+        "default": "Alt+I",
+        "mac": "Command+I"
+      },
+      "description": "切换当前标签页的隐藏/还原"
+    }
   },
   "icons": {
     "16": "icons/icon16.png",

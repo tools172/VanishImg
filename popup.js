@@ -10,9 +10,11 @@ async function init() {
   }
 
   const tabCheckbox = document.getElementById('tabHide');
+  const showVideoCheckbox = document.getElementById('showVideo');
   const globalCheckbox = document.getElementById('globalHide');
 
   tabCheckbox.checked = state.tabHide;
+  showVideoCheckbox.checked = state.tabShowVideo;
   globalCheckbox.checked = state.globalHide;
 
   tabCheckbox.addEventListener('change', () => {
@@ -20,6 +22,14 @@ async function init() {
       action: 'toggleTab',
       tabId: tab.id,
       newValue: tabCheckbox.checked
+    }).catch(() => {});
+  });
+
+  showVideoCheckbox.addEventListener('change', () => {
+    chrome.runtime.sendMessage({
+      action: 'toggleTabShowVideo',
+      tabId: tab.id,
+      newValue: showVideoCheckbox.checked
     }).catch(() => {});
   });
 
