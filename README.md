@@ -3,7 +3,7 @@
 一键隐藏或还原网页内的**所有视觉媒体**——图片、视频、背景图,包括嵌套 / 跨域 iframe 内的内容。适用于专注阅读、节省流量、临时屏蔽图片等场景。
 
 - **Manifest V3** Chrome 扩展,无需构建,直接加载源码即可使用
-- 纯 CSS 方式隐藏(`visibility: hidden`),元素仍占据原布局位置,不破坏排版
+- 纯 CSS 方式隐藏(`visibility: hidden`),元素仍占据原布局位置,不破坏排版;同时穿透 Shadow DOM 隐藏影子树内的媒体
 - 支持**当前标签页** / **全局** 两种开关,以及每标签页「显示视频」豁免
 
 ## 功能特性
@@ -15,7 +15,8 @@
 | 显示视频 | 「隐藏当前页面」的子选项:隐藏时只藏图片、**保留视频** |
 | 键盘快捷键 | `Alt+I`(macOS `Command+I`)一键切换当前标签页隐藏 / 还原 |
 | iframe 支持 | 嵌套 iframe、跨域 iframe 内的媒体同样被隐藏 |
-| 动态内容 | 懒加载、无限滚动等动态添加的媒体自动被覆盖,无需监听器 |
+| Shadow DOM 支持 | 穿透 open shadow root,隐藏影子树内的图片 / 视频 / 背景图(如 MSN 等组件化站点) |
+| 动态内容 | 懒加载、无限滚动、异步渲染等动态添加的媒体自动被覆盖 |
 
 ## 安装
 
@@ -55,7 +56,19 @@
 - `__ext_auto_hide_img__`:隐藏 `<img>`、`<picture>`、`<svg>`、`<canvas>`、`<input type="image">`、`<embed>`、`<object>`,并清除所有后代(含 `::before` / `::after` 伪元素)的 `background-image`
 - `__ext_auto_hide_video__`:隐藏 `<video>`、`[poster]`
 
-内联 `<style>` 注入可绕过严格站点的 CSP;CSS 规则天然覆盖动态添加的元素,无需 MutationObserver。
+内联 `<style>` 注入可绕过严格站点的 CSP;CSS 规则天然覆盖动态添加的元素。
+
+### Shadow DOM
+
+CSS 选择器无法跨越 shadow 边界,所以组件化站点(如 MSN)里渲染在影子树内的媒体,靠 `<html>` 类规则是够不到的。`content.js` 会额外:
+
+1. 递归发现所有 **open** shadow root,向每个影子树内注入一段作用域限定的隐藏 `<style>`(不含 `<html>` 类,靠「位于影子树内部」定位);
+2. 三层发现机制保证动态内容不漏:
+   - **触发隐藏时立即全量扫描**——兜底「已渲染但被漏登记」的媒体;
+   - **MutationObserver** 实时捕获新增节点 / 影子树;
+   - **1.2 秒周期巡逻** 兜底「异步 `attachShadow`」——因为 `attachShadow()` 不产生可观察的 DOM 变更,观察器看不到,只能靠周期重扫。
+
+> 已知限制:`mode: 'closed'` 的 shadow root 从外部无法访问(`el.shadowRoot` 为 `null`),其中的媒体无法隐藏;这是浏览器安全设计,非本扩展缺陷。
 
 ### 状态存储
 
@@ -88,7 +101,7 @@ Popup ──sendMessage──▶ Background (Service Worker)
 | 文件 | 作用 |
 |------|------|
 | `manifest.json` | MV3 配置:权限、`all_frames`、快捷键注册 |
-| `content.js` | 主逻辑:注入 CSS、切换 `<html>` 类、双通道监听 |
+| `content.js` | 主逻辑:注入 CSS、切换 `<html>` 类、穿透 Shadow DOM、双通道监听 |
 | `background.js` | Service Worker:管理每标签页 / 全局状态,广播切换 |
 | `popup.html` / `popup.js` | 弹窗 UI:三个开关 + 快捷键提示 |
 | `content.css` | 隐藏 CSS 的参考副本(**需与 content.js 内模板保持同步**) |
@@ -98,7 +111,7 @@ Popup ──sendMessage──▶ Background (Service Worker)
 ## 开发说明
 
 - **无构建步骤**:直接改源码、刷新扩展即可
-- **CSS 两处副本需同步**:`content.js` 内的 CSS 模板字符串与 `content.css`,修改隐藏规则时必须两处一起改
+- **CSS 副本需同步**:`content.js` 内的 CSS 模板字符串(含 Shadow DOM 规则 `shadowHideCSS()`)与 `content.css`,修改隐藏规则时必须两处一起改
 - 隐藏使用 `visibility: hidden`,**媒体仍会被浏览器加载**,只是视觉上不可见;这是设计取舍(布局不塌陷)
 
 ## 版本历史

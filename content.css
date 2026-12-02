@@ -19,3 +19,20 @@
 .__ext_auto_hide_video__ [poster] {
   visibility: hidden !important;
 }
+
+/*
+ * Shadow DOM reference copy.
+ *
+ * The rules above only reach the light DOM — CSS selectors cannot cross a
+ * shadow boundary. For media rendered inside (open) shadow roots, content.js
+ * injects the equivalent rules below directly into each shadow root (no
+ * <html> class; scoping comes from being inside the shadow tree itself):
+ *
+ *   img, picture, svg, canvas, input[type="image"], embed, object {
+ *     visibility: hidden !important;
+ *   }
+ *   *, *::before, *::after { background-image: none !important; }
+ *   video, [poster] { visibility: hidden !important; }
+ *
+ * Keep this comment in sync with the shadowHideCSS() template in content.js.
+ */
