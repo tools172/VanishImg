@@ -1,5 +1,8 @@
 const IMG_HIDE_CLASS = '__ext_auto_hide_img__';
 const VID_HIDE_CLASS = '__ext_auto_hide_video__';
+const IMG_MEDIA_SELECTOR =
+  'img,picture,svg,canvas,input[type="image"],embed,object';
+const VIDEO_MEDIA_SELECTOR = 'video,[poster]';
 const CSS = `
 .${IMG_HIDE_CLASS} img,
 .${IMG_HIDE_CLASS} picture,
@@ -54,6 +57,7 @@ function applyHide() {
   // this is picked up by the MutationObserver and the periodic re-scan.
   if (hideImg || hideVid) scanForShadowRoots(document.documentElement);
   updateShadowStyles(hideImg, hideVid);
+  syncInlineVisibility();
 }
 
 // ---- Shadow DOM support -----------------------------------------------------
@@ -79,46 +83,115 @@ function shadowHideCSS(hideImg, hideVid) {
 }
 
 function registerShadowRoot(shadowRoot) {
-  if (shadowStyles.has(shadowRoot)) return;
-  const style = document.createElement('style');
-  style.setAttribute('data-quick-hide', '1');
-  shadowStyles.set(shadowRoot, style);
-  shadowObserver.observe(shadowRoot, { childList: true, subtree: true });
-  shadowRoot.appendChild(style);
-  style.textContent = shadowHideCSS(effectiveHideImg(), effectiveHideVid());
+  const selector = desiredMediaSelector();
+  if (!selector) return; // hiding off: leave page shadow trees untouched
+  if (!shadowStyles.has(shadowRoot)) {
+    const style = document.createElement('style');
+    style.setAttribute('data-quick-hide', '1');
+    shadowStyles.set(shadowRoot, style);
+    shadowObserver.observe(shadowRoot, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['style']
+    });
+    shadowRoot.appendChild(style);
+    style.textContent = shadowHideCSS(effectiveHideImg(), effectiveHideVid());
+  }
+  // Enforce even for an already-registered root: a host that was detached and
+  // re-attached while hiding was on had its media restored on detach, so the
+  // inline state must be re-applied immediately, not on the next 1.2s rescan.
+  enforceInlineInScope(shadowRoot, selector);
 }
 
 function scanForShadowRoots(node) {
   if (!node) return;
-  const candidates = [];
-  if (node.nodeType === 1) candidates.push(node);
+  const roots = [];
+  if (node.nodeType === 1 && node.shadowRoot) roots.push(node.shadowRoot);
   if (node.querySelectorAll) {
-    candidates.push(...node.querySelectorAll('*'));
-  }
-  for (const el of candidates) {
-    if (el.shadowRoot) {
-      registerShadowRoot(el.shadowRoot);
-      // Always recurse — even into roots we already knew about — so nested
-      // shadow roots attached asynchronously after our first pass are found.
-      scanForShadowRoots(el.shadowRoot);
+    // Iterate rather than spread: push(...querySelectorAll('*')) throws
+    // RangeError on very large subtrees.
+    for (const el of node.querySelectorAll('*')) {
+      if (el.shadowRoot) roots.push(el.shadowRoot);
     }
+  }
+  for (const root of roots) {
+    registerShadowRoot(root);
+    // Always recurse — even into roots we already knew about — so nested
+    // shadow roots attached asynchronously after our first pass are found.
+    scanForShadowRoots(root);
   }
 }
 
 function onShadowMutations(mutations) {
+  const selector = desiredMediaSelector();
+  let removed = false;
   for (const m of mutations) {
+    if (m.type === 'attributes') {
+      // The page rewrote a style attribute (possibly re-asserting
+      // `visibility: visible !important`) — force the hidden state again.
+      const target = m.target;
+      if (
+        selector &&
+        target.nodeType === 1 &&
+        target.isConnected &&
+        target.matches(selector)
+      ) {
+        // Our own force writes exactly hidden/important; any other value is a
+        // page write. Remember the page's latest value so unhide restores it
+        // instead of the stale pre-hide snapshot.
+        const record = inlineForced.get(target);
+        if (record) {
+          const value = target.style.getPropertyValue('visibility');
+          const priority = target.style.getPropertyPriority('visibility');
+          if (value !== 'hidden' || priority !== 'important') {
+            record.value = value;
+            record.priority = priority;
+          }
+        }
+        forceInlineHidden(target);
+      }
+      continue;
+    }
+    if (m.removedNodes.length) removed = true;
+    if (!selector) continue; // hiding off: no scanning or DOM writes needed
     for (const n of m.addedNodes) {
       scanForShadowRoots(n);
+      enforceInlineInScope(n, selector);
+    }
+  }
+  if (removed) {
+    // Drop tracking for media that left the document (or whose shadow host
+    // was removed) so detached elements aren't pinned in memory while hidden.
+    // Do this after all records: a node moved within the page is connected
+    // again by now and must stay forced.
+    for (const el of [...inlineForced.keys()]) {
+      if (!el.isConnected) restoreInlineHidden(el);
     }
   }
 }
 
 function setupShadowObserver() {
   shadowObserver = new MutationObserver(onShadowMutations);
-  shadowObserver.observe(document, { childList: true, subtree: true });
+  shadowObserver.observe(document, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['style']
+  });
+}
+
+function pruneDetachedShadowRoots() {
+  for (const [root, style] of shadowStyles) {
+    if (!root.host.isConnected) {
+      shadowStyles.delete(root);
+      if (style.parentNode) style.remove();
+    }
+  }
 }
 
 function updateShadowStyles(hideImg, hideVid) {
+  pruneDetachedShadowRoots();
   const css = shadowHideCSS(hideImg, hideVid);
   for (const [root, style] of shadowStyles) {
     if (!style.isConnected) root.appendChild(style); // tree may have been re-rendered
@@ -129,9 +202,11 @@ function updateShadowStyles(hideImg, hideVid) {
 function rescanShadowDOM() {
   const hideImg = effectiveHideImg();
   const hideVid = effectiveHideVid();
-  if (!hideImg && !hideVid) return;
-  scanForShadowRoots(document.documentElement);
-  updateShadowStyles(hideImg, hideVid);
+  if (hideImg || hideVid) {
+    scanForShadowRoots(document.documentElement);
+    updateShadowStyles(hideImg, hideVid);
+  }
+  syncInlineVisibility();
 }
 
 function startShadowScanning() {
@@ -140,6 +215,79 @@ function startShadowScanning() {
   // after their host is already in the DOM (common for ads) would otherwise be
   // missed. Re-scan periodically; idempotent thanks to the shadowStyles Map.
   shadowScanTimer = setInterval(rescanShadowDOM, 1200);
+}
+
+// ---- Inline-style enforcement ------------------------------------------------
+// Some pages force media visible with an inline declaration such as
+// `style="visibility: visible !important"` (Baidu Baijiahao does this on article
+// images). An inline !important declaration outranks every author stylesheet
+// !important rule — including the injected CSS above — so the class-based rules
+// cannot win. Mirror the hidden state into the element's own inline style (the
+// same mechanism the page uses) and re-assert it whenever the page rewrites the
+// style attribute. Original inline values are restored when hiding is off.
+const inlineForced = new Map(); // Element -> { value, priority } original inline visibility
+
+function desiredMediaSelector() {
+  const parts = [];
+  if (effectiveHideImg()) parts.push(IMG_MEDIA_SELECTOR);
+  if (effectiveHideVid()) parts.push(VIDEO_MEDIA_SELECTOR);
+  return parts.join(',');
+}
+
+function forceInlineHidden(el) {
+  if (!inlineForced.has(el)) {
+    inlineForced.set(el, {
+      value: el.style.getPropertyValue('visibility'),
+      priority: el.style.getPropertyPriority('visibility'),
+      hadStyle: el.hasAttribute('style')
+    });
+  }
+  if (
+    el.style.getPropertyValue('visibility') !== 'hidden' ||
+    el.style.getPropertyPriority('visibility') !== 'important'
+  ) {
+    el.style.setProperty('visibility', 'hidden', 'important');
+  }
+}
+
+function restoreInlineHidden(el) {
+  const original = inlineForced.get(el);
+  if (!original) return;
+  inlineForced.delete(el);
+  if (original.value) {
+    el.style.setProperty('visibility', original.value, original.priority);
+    return;
+  }
+  el.style.removeProperty('visibility');
+  // CSSOM materializes a style attribute even on elements that had none;
+  // drop it when empty so a hide/unhide cycle leaves no trace.
+  if (!original.hadStyle && el.getAttribute('style') === '') {
+    el.removeAttribute('style');
+  }
+}
+
+function enforceInlineInScope(scope, selector) {
+  if (!scope || !selector) return;
+  if (scope.nodeType === 1 && scope.matches(selector)) forceInlineHidden(scope);
+  if (scope.querySelectorAll) {
+    for (const el of scope.querySelectorAll(selector)) forceInlineHidden(el);
+  }
+}
+
+function syncInlineVisibility() {
+  pruneDetachedShadowRoots();
+  const selector = desiredMediaSelector();
+  if (!selector) {
+    for (const el of [...inlineForced.keys()]) restoreInlineHidden(el);
+    return;
+  }
+  enforceInlineInScope(document, selector);
+  for (const root of shadowStyles.keys()) enforceInlineInScope(root, selector);
+  // Restore anything that no longer matches the active state (e.g. the image
+  // hide was turned off while videos stay hidden) or left the document.
+  for (const el of [...inlineForced.keys()]) {
+    if (!el.isConnected || !el.matches(selector)) restoreInlineHidden(el);
+  }
 }
 
 function waitForDocumentElement() {
@@ -216,7 +364,9 @@ async function init() {
 
   await waitForDocumentElement();
   injectCSS();
-  scanForShadowRoots(document.documentElement);
+  // No shadow-root scan here: the stored state isn't known yet. applyHide()
+  // scans immediately when hiding turns out to be on; when it's off we leave
+  // page shadow trees untouched.
   startShadowScanning();
 
   try {

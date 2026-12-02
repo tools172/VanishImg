@@ -3,7 +3,7 @@
 一键隐藏或还原网页内的**所有视觉媒体**——图片、视频、背景图,包括嵌套 / 跨域 iframe 内的内容。适用于专注阅读、节省流量、临时屏蔽图片等场景。
 
 - **Manifest V3** Chrome 扩展,无需构建,直接加载源码即可使用
-- 纯 CSS 方式隐藏(`visibility: hidden`),元素仍占据原布局位置,不破坏排版;同时穿透 Shadow DOM 隐藏影子树内的媒体
+- 以 CSS `visibility: hidden` 为主,元素仍占据原布局位置,不破坏排版;页面用内联 `!important` 强制显示时由 JS 内联样式兜底;同时穿透 Shadow DOM 隐藏影子树内的媒体
 - 支持**当前标签页** / **全局** 两种开关,以及每标签页「显示视频」豁免
 
 ## 功能特性
@@ -17,6 +17,7 @@
 | iframe 支持 | 嵌套 iframe、跨域 iframe 内的媒体同样被隐藏 |
 | Shadow DOM 支持 | 穿透 open shadow root,隐藏影子树内的图片 / 视频 / 背景图(如 MSN 等组件化站点) |
 | 动态内容 | 懒加载、无限滚动、异步渲染等动态添加的媒体自动被覆盖 |
+| 内联样式对抗 | 页面用内联 `visibility: visible !important` 强制显示媒体时(如百度百家号文章图)仍能隐藏,还原时恢复原始内联值 |
 
 ## 安装
 
@@ -57,6 +58,18 @@
 - `__ext_auto_hide_video__`:隐藏 `<video>`、`[poster]`
 
 内联 `<style>` 注入可绕过严格站点的 CSP;CSS 规则天然覆盖动态添加的元素。
+
+### 内联 `!important` 对抗
+
+有些站点会把媒体「钉」成可见,例如百度百家号会给文章图片写入:
+
+```html
+<img style="visibility: visible !important; width: 516px !important">
+```
+
+内联 `!important` 的优先级高于任何作者样式表(包括本扩展注入的 `!important` 规则),纯 CSS 无法覆盖。因此 `content.js` 在隐藏时会把同样的 `visibility: hidden !important` 直接写进元素的内联样式,并用 `MutationObserver` 监视 `style` 属性:页面一旦改回 `visible`,立即重新压回隐藏。隐藏期间页面若改写了内联值,会以页面最新的值为准记录;还原时写回该值,且不会留下空的 `style=""` 属性。该机制同样作用于 open shadow root 内的媒体。
+
+> 已知限制:内联样式对抗只覆盖 `visibility`。若页面用内联 `background-image: url(...) !important` 钉住背景图,样式表中的 `background-image: none !important` 仍会输给内联声明,这类背景图无法隐藏(普通内联背景图不受影响)。
 
 ### Shadow DOM
 
@@ -116,5 +129,6 @@ Popup ──sendMessage──▶ Background (Service Worker)
 
 ## 版本历史
 
+- **1.1.1** — 修复页面用内联 `visibility: visible !important` 强制显示媒体(如百度百家号文章图)时无法隐藏的问题;内联值与 `style` 属性变更均被接管,还原时恢复原始值
 - **1.1.0** — 新增「显示视频」(仅隐藏图片)、快捷键 `Alt+I` 快速切换
 - **1.0.0** — 初始版本:一键隐藏 / 显示网页图片视频

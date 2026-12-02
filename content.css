@@ -21,6 +21,16 @@
 }
 
 /*
+ * Inline-style enforcement (JS, see content.js):
+ *
+ * A page can force media visible with `style="visibility: visible !important"`.
+ * Inline !important outranks every author stylesheet !important rule, so these
+ * CSS rules cannot win on their own. content.js therefore mirrors the hidden
+ * state into each media element's inline style and re-asserts it on style
+ * mutations. No CSS counterpart is needed or possible for this.
+ */
+
+/*
  * Shadow DOM reference copy.
  *
  * The rules above only reach the light DOM — CSS selectors cannot cross a
