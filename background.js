@@ -10,10 +10,10 @@ try {
 // Single keyboard shortcut: toggle the ACTIVE tab hidden/normal.
 chrome.commands.onCommand.addListener(async (command) => {
   if (command !== 'toggle-hide') return;
-  console.log('[quick-hide] shortcut fired:', command);
+  console.log('[vanish-img] shortcut fired:', command);
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab || tab.id == null) return;
-  console.log('[quick-hide] toggling tab', tab.id);
+  console.log('[vanish-img] toggling tab', tab.id);
   const session = await chrome.storage.session.get(`tab_${tab.id}_hide`);
   const current = session[`tab_${tab.id}_hide`] || false;
   await handleToggleTab(tab.id, !current);

@@ -87,7 +87,7 @@ function registerShadowRoot(shadowRoot) {
   if (!selector) return; // hiding off: leave page shadow trees untouched
   if (!shadowStyles.has(shadowRoot)) {
     const style = document.createElement('style');
-    style.setAttribute('data-quick-hide', '1');
+    style.setAttribute('data-vanish-img', '1');
     shadowStyles.set(shadowRoot, style);
     shadowObserver.observe(shadowRoot, {
       childList: true,
