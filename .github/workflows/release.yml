@@ -42,7 +42,7 @@ jobs:
       - name: 创建 GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: VanishImg v${{ github.ref_name }}
+          name: VanishImg ${{ github.ref_name }}
           files: |
             vanishimg-*.zip
             vanishimg-*.sha256
