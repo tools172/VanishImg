@@ -142,7 +142,8 @@ Popup ──sendMessage──▶ Background (Service Worker)
 ## 发布与 CI
 
 - **持续集成**:向 `main` 推送或提 PR 时,`.github/workflows/ci.yml` 校验 `manifest.json`、JS 语法、图标完整性,并产出 zip 构建产物
-- **发版**:先同步 `manifest.json` 的 `version`,再打 tag 并推送,例如 `git tag v1.1.2 && git push origin v1.1.2`。`.github/workflows/release.yml` 会校验 tag 与版本一致,自动创建 GitHub Release 并上传 zip 与 SHA256 校验文件
+- **发版**:先同步 `manifest.json` 的 `version`,再打 tag 并推送,例如 `git tag v1.1.2 && git push origin v1.1.2`。`.github/workflows/release.yml` 会校验 tag 与版本一致,自动创建 GitHub Release 并上传 zip 与 SHA256
+- **Changelog**:发版时由 `git-cliff` 按 `cliff.toml` 从 Conventional Commits 生成结构化 Release Notes(仅列 feat/fix/perf/revert 等用户可见变更,跳过 docs/chore 等内部工作),作为 Release 正文。与 ActiveXWebMark 项目配置保持一致
 - **商店状态**:目前未上架 Chrome Web Store(开发者账号需一次性 $5 注册费)。免费备选:Microsoft Edge Add-ons 可复用同一份 zip;Firefox Add-ons 免费,但需少量 manifest 适配。上架前请确认 `privacy.html` 中的权限说明与商店填写的数据收集项一致
 
 ## 隐私
