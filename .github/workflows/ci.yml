@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 校验 manifest.json
+        run: |
+          node -e 'const m=require("./manifest.json"); if(m.manifest_version!==3||!/^\d+\.\d+\.\d+$/.test(m.version)||!m.name||!m.description){console.error("manifest.json 校验失败");process.exit(1)} console.log("manifest OK:",m.name,m.version)'
+
+      - name: JS 语法检查
+        run: |
+          for f in background.js content.js popup.js; do
+            node --check "$f" || exit 1
+          done
+          echo "JS syntax OK"
+
+      - name: 图标完整性检查
+        run: |
+          for size in 16 32 36 48 64 128; do
+            if [ ! -s "icons/icon${size}.png" ]; then
+              echo "缺少或空文件: icons/icon${size}.png"
+              exit 1
+            fi
+          done
+          echo "icons OK"
+
+      - name: 打包扩展 zip
+        run: |
+          VERSION=$(node -p 'require("./manifest.json").version')
+          ZIP="vanishimg-${VERSION}.zip"
+          zip -r "$ZIP" manifest.json background.js content.js content.css popup.html popup.js help.html privacy.html LICENSE icons
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+          ls -lh "$ZIP"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vanishimg-ci-${{ github.sha }}
+          path: vanishimg-*.zip
+          retention-days: 14

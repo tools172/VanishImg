@@ -1,4 +1,4 @@
-# 一键藏图 (quick_hide_img)
+# 一键隐图 (VanishImg)
 
 一键隐藏或还原网页内的**所有视觉媒体**——图片、视频、背景图,包括嵌套 / 跨域 iframe 内的内容。适用于专注阅读、节省流量、临时屏蔽图片等场景。
 
@@ -21,9 +21,21 @@
 
 ## 安装
 
+### 从 GitHub Release 安装（普通用户）
+
+1. 打开本仓库的 [Releases](../../../../releases) 页面,下载最新版本的 `vanishimg-x.y.z.zip`
+2. 解压到一个**固定目录**(升级时换新目录,不要原地覆盖)
+3. 打开 `chrome://extensions/`,右上角开启「开发者模式」
+4. 点击「加载已解压的扩展程序」,选择刚才解压出的目录
+5. 升级时:加载新目录后,再移除旧扩展
+
+> Chrome 在 Windows / macOS 上不允许普通用户直接安装商店外的 `.crx`,所以自分发统一走「开发者模式 + 解压目录」这条路径。
+
+### 从源码加载（开发用）
+
 1. 打开 `chrome://extensions/`
 2. 右上角开启「开发者模式」
-3. 点击「加载已解压的扩展程序」,选择本目录(`quick_hide_img`)
+3. 点击「加载已解压的扩展程序」,选择本目录(`VanishImg`)
 4. 修改代码后,点击扩展卡片上的刷新按钮重新加载
 
 ## 使用
@@ -119,13 +131,23 @@ Popup ──sendMessage──▶ Background (Service Worker)
 | `popup.html` / `popup.js` | 弹窗 UI:三个开关 + 快捷键提示 |
 | `content.css` | 隐藏 CSS 的参考副本(**需与 content.js 内模板保持同步**) |
 | `help.html` | 使用说明页 |
-| `icons/` | 16 / 48 / 128 图标 |
+| `icons/` | 16 / 32 / 36 / 48 / 64 / 128 图标 |
 
 ## 开发说明
 
 - **无构建步骤**:直接改源码、刷新扩展即可
 - **CSS 副本需同步**:`content.js` 内的 CSS 模板字符串(含 Shadow DOM 规则 `shadowHideCSS()`)与 `content.css`,修改隐藏规则时必须两处一起改
 - 隐藏使用 `visibility: hidden`,**媒体仍会被浏览器加载**,只是视觉上不可见;这是设计取舍(布局不塌陷)
+
+## 发布与 CI
+
+- **持续集成**:向 `main` 推送或提 PR 时,`.github/workflows/ci.yml` 校验 `manifest.json`、JS 语法、图标完整性,并产出 zip 构建产物
+- **发版**:先同步 `manifest.json` 的 `version`,再打 tag 并推送,例如 `git tag v1.1.2 && git push origin v1.1.2`。`.github/workflows/release.yml` 会校验 tag 与版本一致,自动创建 GitHub Release 并上传 zip 与 SHA256 校验文件
+- **商店状态**:目前未上架 Chrome Web Store(开发者账号需一次性 $5 注册费)。免费备选:Microsoft Edge Add-ons 可复用同一份 zip;Firefox Add-ons 免费,但需少量 manifest 适配。上架前请确认 `privacy.html` 中的权限说明与商店填写的数据收集项一致
+
+## 隐私
+
+[privacy.html](privacy.html) 说明了本扩展的数据存储与权限用途:不收集数据、不发起网络请求。启用 GitHub Pages 后可直接作为商店提交时填写的隐私政策 URL。
 
 ## 版本历史
 

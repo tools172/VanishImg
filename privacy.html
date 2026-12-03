@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一键隐图 (VanishImg) — 隐私说明</title>
+  <style>
+    body { max-width: 760px; margin: 40px auto; padding: 0 20px; color: #222; font: 16px/1.7 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 19px; margin-top: 32px; border-bottom: 1px solid #e5e5e5; padding-bottom: 6px; }
+    code { background: #f4f4f4; padding: 1px 5px; border-radius: 3px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; font-size: 14px; }
+    th { background: #f7f7f7; }
+    .muted { color: #666; }
+  </style>
+</head>
+<body>
+  <h1>一键隐图 (VanishImg) 隐私说明</h1>
+  <p class="muted">最后更新：2026-12-03</p>
+
+  <h2>一句话结论</h2>
+  <p>本扩展<strong>不收集任何个人数据，不发送任何网络请求</strong>，不需要注册或登录。所有状态只保存在你自己的浏览器中。</p>
+
+  <h2>数据存储</h2>
+  <table>
+    <tr><th>数据</th><th>存储位置</th><th>用途</th></tr>
+    <tr><td><code>global_hide</code></td><td><code>chrome.storage.sync</code></td><td>全局隐藏开关，通过浏览器账号同步到你自己的设备</td></tr>
+    <tr><td><code>tab_N_hide</code></td><td><code>chrome.storage.session</code></td><td>单个标签页的隐藏状态，浏览器会话结束后自动清除</td></tr>
+    <tr><td><code>tab_N_show_video</code></td><td><code>chrome.storage.session</code></td><td>该标签页是否豁免视频，会话结束后自动清除</td></tr>
+  </table>
+  <p>扩展不读取网页表单内容、Cookie、浏览历史，也不上传任何页面信息。</p>
+
+  <h2>权限说明</h2>
+  <table>
+    <tr><th>权限</th><th>为什么需要</th></tr>
+    <tr><td><code>storage</code></td><td>保存上述开关状态</td></tr>
+    <tr><td><code>tabs</code></td><td>识别当前标签页、切换状态、关闭标签页时清理对应状态</td></tr>
+    <tr><td><code>webNavigation</code></td><td>枚举标签页内的 iframe 帧，向每个帧下发隐藏指令（跨域 iframe 也依赖此能力）</td></tr>
+    <tr><td><code>&lt;all_urls&gt;</code></td><td>扩展的功能是隐藏任意网页上的媒体，因此内容脚本必须能注入所有网站；它只做视觉隐藏，不采集数据</td></tr>
+  </table>
+
+  <h2>第三方服务</h2>
+  <p>无。没有统计 SDK、广告、远程脚本或后端接口。</p>
+
+  <h2>联系方式</h2>
+  <p>如有隐私相关问题，请通过项目 GitHub 仓库的 Issues 反馈。</p>
+</body>
+</html>

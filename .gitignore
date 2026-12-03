@@ -14,9 +14,14 @@ desktop.ini
 node_modules/
 package-lock.json
 
-# Packed extension
+# Packed extension / build output
 *.crx
 *.pem
+*.zip
+dist/
+
+# WorkBuddy workspace data
+.workbuddy/
 
 # Env / secrets
 .env

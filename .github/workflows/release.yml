@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 校验 tag 与 manifest 版本一致
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          MANIFEST=$(node -p 'require("./manifest.json").version')
+          echo "tag=$TAG manifest=$MANIFEST"
+          if [ "$TAG" != "$MANIFEST" ]; then
+            echo "tag 版本与 manifest.json 不一致，请先同步 manifest 版本"
+            exit 1
+          fi
+
+      - name: 语法与资源检查
+        run: |
+          for f in background.js content.js popup.js; do node --check "$f" || exit 1; done
+          for size in 16 32 36 48 64 128; do
+            test -s "icons/icon${size}.png" || { echo "缺少 icons/icon${size}.png"; exit 1; }
+          done
+
+      - name: 打包并计算校验和
+        run: |
+          VERSION=$(node -p 'require("./manifest.json").version')
+          ZIP="vanishimg-${VERSION}.zip"
+          zip -r "$ZIP" manifest.json background.js content.js content.css popup.html popup.js help.html privacy.html LICENSE icons
+          sha256sum "$ZIP" > "${ZIP}.sha256"
+          cat "${ZIP}.sha256"
+
+      - name: 创建 GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: VanishImg v${{ github.ref_name }}
+          files: |
+            vanishimg-*.zip
+            vanishimg-*.sha256
+          generate_release_notes: true
+          draft: false
+          prerelease: false
